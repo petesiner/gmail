@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gmail for Teachers – Teach Smarter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #E24B4A; --red-light: #FCEBEB; --red-mid: #A32D2D;
+    --green: #639922; --green-light: #EAF3DE; --green-mid: #3B6D11;
+    --amber-light: #FAEEDA; --amber-mid: #854F0B;
+    --bg: #F7F6F4; --card: #FFFFFF;
+    --border: rgba(0,0,0,0.09); --border-mid: rgba(0,0,0,0.16);
+    --t1: #1a1a1a; --t2: #4a4a4a; --t3: #888;
+    --r-md: 8px; --r-lg: 12px; --r-xl: 16px;
+  }
+  body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--t1); padding: 2.5rem 1.5rem 5rem; }
+  .container { max-width: 700px; margin: 0 auto; }
+
+  /* Hero */
+  .hero { margin-bottom: 1.75rem; }
+  .hero-tag { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--red-mid); margin-bottom: .6rem; display: flex; align-items: center; gap: 8px; }
+  .hero-tag::before { content: ''; display: inline-block; width: 16px; height: 1.5px; background: var(--red-mid); }
+  .hero h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 500; line-height: 1.2; margin-bottom: .5rem; }
+  .hero h1 em { color: var(--red-mid); font-style: normal; }
+  .hero-sub { font-size: 15px; color: var(--t2); line-height: 1.65; max-width: 540px; }
+
+  /* Outcomes */
+  .outcomes { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--t3); margin-bottom: .75rem; }
+  .outcomes ul { list-style: none; display: flex; flex-direction: column; gap: .4rem; }
+  .outcomes li { font-size: 14px; color: var(--t2); display: flex; align-items: flex-start; gap: .5rem; line-height: 1.5; }
+  .outcomes li::before { content: '→'; color: var(--red); font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+  /* Progress */
+  .prog-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+  .prog-track { flex: 1; height: 4px; background: #e0deda; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--red); border-radius: 99px; width: 0%; transition: width .35s ease; }
+  .prog-lbl { font-size: 12px; color: var(--t3); min-width: 36px; text-align: right; font-family: 'DM Mono', monospace; }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1.5rem; }
+  .step { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--r-lg); overflow: hidden; transition: border-color .2s; }
+  .step.active { border-color: var(--red); }
+  .step-hdr { padding: .9rem 1.25rem; cursor: pointer; display: flex; align-items: center; gap: .85rem; user-select: none; transition: background .15s; }
+  .step-hdr:hover { background: var(--bg); }
+  .step-badge { font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--red-mid); background: var(--red-light); border-radius: var(--r-md); padding: .2rem .55rem; flex-shrink: 0; min-width: 32px; text-align: center; transition: all .2s; }
+  .step-badge.done { background: var(--green-light); color: var(--green-mid); }
+  .step-icon { font-size: 16px; flex-shrink: 0; }
+  .step-title { flex: 1; font-size: 14px; font-weight: 500; color: var(--t3); line-height: 1.3; }
+  .step.active .step-title { color: var(--t1); }
+  .step-chev { font-size: 11px; color: var(--t3); transition: transform .22s; flex-shrink: 0; }
+  .step.active .step-chev { transform: rotate(180deg); color: var(--red); }
+  .step-body { display: none; padding: 0 1.25rem 1.25rem; border-top: 0.5px solid var(--border); }
+  .step.active .step-body { display: block; }
+  .step-scene { font-size: 13px; color: var(--t3); font-style: italic; margin: .75rem 0 1rem; padding-left: .75rem; border-left: 2px solid #e0deda; line-height: 1.5; border-radius: 0; }
+
+  /* Tasks */
+  .tasks { list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+  .task { display: flex; align-items: flex-start; gap: .75rem; cursor: pointer; padding: .4rem .5rem; border-radius: var(--r-md); transition: background .15s; }
+  .task:hover { background: var(--bg); }
+  .cb { width: 18px; height: 18px; border: 0.5px solid var(--border-mid); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all .2s; background: var(--card); }
+  .task.checked .cb { background: var(--red); border-color: var(--red); }
+  .chk { display: none; width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .task.checked .chk { display: block; }
+  .task-txt { font-size: 14px; color: var(--t2); line-height: 1.5; flex: 1; }
+  .task.checked .task-txt { color: var(--t3); text-decoration: line-through; text-decoration-color: #ccc; }
+  .task-txt code { font-family: 'DM Mono', monospace; font-size: 12px; background: var(--bg); border: 0.5px solid var(--border-mid); border-radius: 4px; padding: .1rem .35rem; color: var(--red-mid); }
+  .task.checked .task-txt code { opacity: .5; }
+
+  /* Tip */
+  .tip { margin-top: .9rem; background: var(--red-light); border-radius: var(--r-md); padding: .65rem .9rem; font-size: 13px; color: var(--red-mid); display: flex; align-items: flex-start; gap: .5rem; line-height: 1.5; }
+
+  /* Warning */
+  .warn { margin-top: .9rem; background: var(--amber-light); border-radius: var(--r-md); padding: .65rem .9rem; font-size: 13px; color: var(--amber-mid); display: flex; align-items: flex-start; gap: .5rem; line-height: 1.5; }
+
+  /* Done banner */
+  .done-banner { display: none; margin-top: .75rem; background: var(--green-light); border-radius: var(--r-md); padding: .6rem .9rem; font-size: 13px; color: var(--green-mid); align-items: center; gap: .5rem; }
+  .done-banner.visible { display: flex; }
+
+  /* ── Interactive: Template builder ── */
+  .builder { margin-top: 1rem; background: var(--bg); border: 0.5px solid var(--border-mid); border-radius: var(--r-lg); overflow: hidden; }
+  .builder-header { background: #efecea; padding: .6rem 1rem; border-bottom: 0.5px solid var(--border-mid); display: flex; align-items: center; justify-content: space-between; }
+  .builder-label { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--t3); }
+  .builder-hint { font-size: 11px; color: var(--t3); }
+  .builder-fields { padding: .85rem 1rem; display: flex; flex-direction: column; gap: .6rem; }
+  .field-row { display: flex; align-items: center; gap: .6rem; }
+  .field-label { font-size: 12px; color: var(--t3); min-width: 90px; flex-shrink: 0; }
+  .field-input { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--t1); background: var(--card); border: 0.5px solid var(--border-mid); border-radius: var(--r-md); padding: .4rem .65rem; outline: none; transition: border-color .15s; }
+  .field-input:focus { border-color: var(--red); }
+  .builder-preview { border-top: 0.5px solid var(--border-mid); padding: .85rem 1rem; }
+  .preview-label { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--t3); margin-bottom: .6rem; }
+  .email-preview { background: var(--card); border: 0.5px solid var(--border-mid); border-radius: var(--r-md); overflow: hidden; }
+  .email-chrome { background: #f0eeeb; padding: .5rem .85rem; border-bottom: 0.5px solid var(--border-mid); }
+  .email-subject-line { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--t2); }
+  .email-body { padding: .85rem; font-size: 13px; color: var(--t2); line-height: 1.75; white-space: pre-wrap; }
+  .ph { color: var(--red-mid); font-style: italic; }
+
+  /* ── Interactive: Filter builder ── */
+  .filter-box { margin-top: 1rem; background: var(--bg); border: 0.5px solid var(--border-mid); border-radius: var(--r-lg); overflow: hidden; }
+  .filter-box-hdr { background: #efecea; padding: .6rem 1rem; border-bottom: 0.5px solid var(--border-mid); }
+  .filter-steps { padding: .85rem 1rem; display: flex; flex-direction: column; gap: .5rem; counter-reset: fstep; }
+  .fstep { display: flex; gap: .75rem; align-items: flex-start; }
+  .fstep-num { width: 22px; height: 22px; border-radius: 50%; background: var(--red-light); color: var(--red-mid); font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .fstep-txt { font-size: 13px; color: var(--t2); line-height: 1.5; }
+  .fstep-txt code { font-family: 'DM Mono', monospace; font-size: 12px; background: var(--card); border: 0.5px solid var(--border-mid); border-radius: 4px; padding: .1rem .35rem; color: var(--red-mid); }
+
+  /* ── Interactive: Signature preview ── */
+  .sig-builder { margin-top: 1rem; background: var(--bg); border: 0.5px solid var(--border-mid); border-radius: var(--r-lg); overflow: hidden; }
+  .sig-builder-hdr { background: #efecea; padding: .6rem 1rem; border-bottom: 0.5px solid var(--border-mid); display: flex; align-items: center; justify-content: space-between; }
+  .sig-fields { padding: .85rem 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .sig-field { display: flex; flex-direction: column; gap: .3rem; }
+  .sig-field label { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--t3); }
+  .sig-field input { font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--t1); background: var(--card); border: 0.5px solid var(--border-mid); border-radius: var(--r-md); padding: .4rem .65rem; outline: none; transition: border-color .15s; }
+  .sig-field input:focus { border-color: var(--red); }
+  .sig-preview-wrap { border-top: 0.5px solid var(--border-mid); padding: .85rem 1rem; }
+  .sig-preview-label { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--t3); margin-bottom: .6rem; }
+  .sig-preview { background: var(--card); border: 0.5px solid var(--border-mid); border-radius: var(--r-md); padding: .85rem 1rem; font-size: 14px; line-height: 1.7; color: var(--t2); border-left: 3px solid var(--red); border-radius: 0 var(--r-md) var(--r-md) 0; }
+  .sig-name { font-weight: 500; color: var(--t1); font-size: 15px; }
+  .sig-detail { font-size: 13px; color: var(--t3); }
+
+  /* Checklist */
+  .cl-card { background: var(--card); border: 0.5px solid var(--border); border-radius: var(--r-lg); padding: 1.25rem; }
+  .cl-list { list-style: none; display: flex; flex-direction: column; gap: .5rem; margin-top: .75rem; }
+  .cl-item { display: flex; align-items: center; gap: .75rem; font-size: 14px; color: var(--t3); transition: color .3s; }
+  .cl-item.done { color: var(--green-mid); }
+  .cl-dot { width: 7px; height: 7px; border-radius: 50%; background: #ddd; flex-shrink: 0; transition: background .3s; }
+  .cl-item.done .cl-dot { background: var(--green); }
+
+  .footer { margin-top: 2.5rem; text-align: center; font-size: 12px; color: var(--t3); }
+  .footer a { color: var(--red-mid); text-decoration: none; }
+
+  @media (max-width: 480px) {
+    .sig-fields { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-tag">Your turn · Gmail</div>
+    <h1>Managing classroom<br>communication like a <em>pro</em></h1>
+    <div class="hero-sub">You juggle emails from parents, students, admins, and colleagues every day. Use Gmail's built-in tools to stay organized and save time.</div>
+  </div>
+
+  <div class="outcomes">
+    <div class="section-label">In this task, you will</div>
+    <ul>
+      <li>Enable and create a reusable email template</li>
+      <li>Use labels to organize emails by category</li>
+      <li>Set up a filter to auto-label incoming messages</li>
+      <li>Schedule an email to send at the right time</li>
+      <li>Build and preview a professional email signature</li>
+    </ul>
+  </div>
+
+  <div class="prog-row">
+    <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+    <div class="prog-lbl" id="prog-lbl">0 / 5</div>
+  </div>
+
+  <div class="steps">
+
+    <!-- Step 1: Enable Templates -->
+    <div class="step active" data-step="0">
+      <div class="step-hdr" onclick="toggleStep(0)">
+        <div class="step-badge" id="num-0">01</div>
+        <div class="step-icon">⚙️</div>
+        <div class="step-title">Enable Gmail templates</div>
+        <div class="step-chev">▾</div>
+      </div>
+      <div class="step-body">
+        <div class="step-scene">Templates are turned off by default — you only need to do this once.</div>
+        <ul class="tasks" id="tasks-0">
+          <li class="task" onclick="checkTask(this,0)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Open Gmail and click the <strong>Settings</strong> gear icon (top-right)</span></li>
+          <li class="task" onclick="checkTask(this,0)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click <strong>See all settings</strong></span></li>
+          <li class="task" onclick="checkTask(this,0)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click the <strong>Advanced</strong> tab at the top</span></li>
+          <li class="task" onclick="checkTask(this,0)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Next to <strong>Templates</strong>, click <strong>Enable</strong></span></li>
+          <li class="task" onclick="checkTask(this,0)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Scroll to the bottom and click <strong>Save Changes</strong></span></li>
+        </ul>
+        <div class="tip">💡 Gmail will reload. Templates will now stay enabled for your account permanently.</div>
+        <div class="done-banner" id="done-0">✓ Templates enabled — ready to create your first one</div>
+      </div>
+    </div>
+
+    <!-- Step 2: Create Template with live builder -->
+    <div class="step" data-step="1">
+      <div class="step-hdr" onclick="toggleStep(1)">
+        <div class="step-badge" id="num-1">02</div>
+        <div class="step-icon">📝</div>
+        <div class="step-title">Create a reusable email template</div>
+        <div class="step-chev">▾</div>
+      </div>
+      <div class="step-body">
+        <div class="step-scene">You often contact parents about missing work. Personalize the template below, then save it so you never write it from scratch again.</div>
+
+        <!-- Interactive template builder -->
+        <div class="builder">
+          <div class="builder-header">
+            <span class="builder-label">Personalize your template</span>
+            <span class="builder-hint">edits appear in preview below</span>
+          </div>
+          <div class="builder-fields">
+            <div class="field-row">
+              <span class="field-label">Your name</span>
+              <input class="field-input" id="t-name" type="text" placeholder="e.g. Ms. Rivera" oninput="updateTemplate()">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Your school</span>
+              <input class="field-input" id="t-school" type="text" placeholder="e.g. Nathanael Greene Middle" oninput="updateTemplate()">
+            </div>
+            <div class="field-row">
+              <span class="field-label">Class name</span>
+              <input class="field-input" id="t-class" type="text" placeholder="e.g. 7th Grade ELA" oninput="updateTemplate()">
+            </div>
+          </div>
+          <div class="builder-preview">
+            <div class="preview-label">Live preview</div>
+            <div class="email-preview">
+              <div class="email-chrome">
+                <span class="email-subject-line">Subject: Concern About Missing Assignments</span>
+              </div>
+              <div class="email-body" id="template-preview">Dear <span class="ph">[Parent Name]</span>,
+
+I wanted to reach out regarding <span class="ph">[Student Name]</span>'s missing assignments in <span class="ph">[Class Name]</span>. As of today, they have not submitted:
+
+<span class="ph">  • [Assignment 1]
+  • [Assignment 2]</span>
+
+These assignments are important for their progress, and I'd love to support them in catching up. Please let me know if there's anything I can do to help.
+
+Best,
+<span id="prev-name" class="ph">[Your Name]</span>
+<span id="prev-school" class="ph">[Your School]</span></div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="tasks" style="margin-top: .9rem;" id="tasks-1">
+          <li class="task" onclick="checkTask(this,1)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click <strong>Compose</strong> in Gmail and copy the template text into the body</span></li>
+          <li class="task" onclick="checkTask(this,1)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click the <strong>three-dot menu</strong> (⋮) at the bottom-right of the compose window</span></li>
+          <li class="task" onclick="checkTask(this,1)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Select <code>Templates → Save draft as template → Save as new template</code></span></li>
+          <li class="task" onclick="checkTask(this,1)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Name it <code>Missing Assignments – Parent Email</code> and click Save</span></li>
+        </ul>
+        <div class="warn">⚠️ The template name automatically becomes the subject line when you insert it later. Always update the subject before sending.</div>
+        <div class="done-banner" id="done-1">✓ Template saved and ready to reuse</div>
+      </div>
+    </div>
+
+    <!-- Step 3: Labels -->
+    <div class="step" data-step="2">
+      <div class="step-hdr" onclick="toggleStep(2)">
+        <div class="step-badge" id="num-2">03</div>
+        <div class="step-icon">🏷️</div>
+        <div class="step-title">Organize emails with labels</div>
+        <div class="step-chev">▾</div>
+      </div>
+      <div class="step-body">
+        <div class="step-scene">You want to keep all parent emails in one easy-to-find place.</div>
+        <ul class="tasks" id="tasks-2">
+          <li class="task" onclick="checkTask(this,2)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Find an email from a parent in your inbox and open it</span></li>
+          <li class="task" onclick="checkTask(this,2)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click the <strong>Label</strong> icon in the toolbar at the top of the email</span></li>
+          <li class="task" onclick="checkTask(this,2)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click <strong>Create new</strong>, name it <code>Parent Communication</code>, then click <strong>Create</strong></span></li>
+          <li class="task" onclick="checkTask(this,2)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Apply the label to the email — it will appear in the left sidebar under your labels</span></li>
+        </ul>
+        <div class="tip">💡 Labels are different from folders — an email can have multiple labels at once. Only you can see your labels. Try color-coding them for a quick visual scan: right-click any label in the sidebar to assign a color.</div>
+        <div class="done-banner" id="done-2">✓ Label created and applied</div>
+      </div>
+    </div>
+
+    <!-- Step 4: Filters (NEW — was missing before) -->
+    <div class="step" data-step="3">
+      <div class="step-hdr" onclick="toggleStep(3)">
+        <div class="step-badge" id="num-3">04</div>
+        <div class="step-icon">🔀</div>
+        <div class="step-title">Set up a filter to auto-label emails</div>
+        <div class="step-chev">▾</div>
+      </div>
+      <div class="step-body">
+        <div class="step-scene">Instead of labeling each parent email manually, set up a filter so Gmail does it automatically.</div>
+
+        <div class="filter-box">
+          <div class="filter-box-hdr">
+            <span class="builder-label">How filters work in Gmail</span>
+          </div>
+          <div class="filter-steps">
+            <div class="fstep"><div class="fstep-num">1</div><div class="fstep-txt">Click <strong>Show search options</strong> (the sliders icon) inside the Gmail search bar at the top</div></div>
+            <div class="fstep"><div class="fstep-num">2</div><div class="fstep-txt">In the <strong>From</strong> field, enter a parent's email or a domain like <code>@parentdomain.com</code></div></div>
+            <div class="fstep"><div class="fstep-num">3</div><div class="fstep-txt">Click <strong>Search</strong> to verify your criteria matches the right emails, then click <strong>Create filter</strong></div></div>
+            <div class="fstep"><div class="fstep-num">4</div><div class="fstep-txt">Check <strong>Apply the label</strong> and choose <code>Parent Communication</code> from the dropdown</div></div>
+            <div class="fstep"><div class="fstep-num">5</div><div class="fstep-txt">Optionally check <strong>Also apply filter to matching conversations</strong>, then click <strong>Create filter</strong></div></div>
+          </div>
+        </div>
+
+        <ul class="tasks" style="margin-top:.9rem;" id="tasks-3">
+          <li class="task" onclick="checkTask(this,3)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Open the search options panel using the sliders icon in the search bar</span></li>
+          <li class="task" onclick="checkTask(this,3)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Enter a parent email address or domain in the <strong>From</strong> field and click <strong>Create filter</strong></span></li>
+          <li class="task" onclick="checkTask(this,3)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Set the action to <strong>Apply the label: Parent Communication</strong> and click <strong>Create filter</strong></span></li>
+        </ul>
+        <div class="tip">💡 Filters only apply to new incoming messages going forward — unless you check "Also apply to matching conversations" when creating the filter.</div>
+        <div class="done-banner" id="done-3">✓ Filter created — Gmail will now label these automatically</div>
+      </div>
+    </div>
+
+    <!-- Step 5: Schedule + Signature combined -->
+    <div class="step" data-step="4">
+      <div class="step-hdr" onclick="toggleStep(4)">
+        <div class="step-badge" id="num-4">05</div>
+        <div class="step-icon">✍️</div>
+        <div class="step-title">Schedule an email &amp; build your signature</div>
+        <div class="step-chev">▾</div>
+      </div>
+      <div class="step-body">
+        <div class="step-scene">Send emails at the right time and make every message look polished — without extra effort.</div>
+
+        <p style="font-size:13px;font-weight:500;color:var(--t1);margin:.75rem 0 .5rem;">Part A — Schedule send</p>
+        <ul class="tasks" id="tasks-4a" style="margin-bottom:.75rem;">
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click <strong>Compose</strong>, load your saved template via the three-dot menu → <code>Templates → Insert template</code></span></li>
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Fill in the recipient and personalize the placeholders</span></li>
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click the <strong>▼ arrow</strong> next to Send → select <strong>Schedule send</strong> → choose a date and time</span></li>
+        </ul>
+        <div class="tip" style="margin-bottom:.9rem;">💡 Scheduled emails live in the <strong>Scheduled</strong> folder in the left sidebar. You can edit or cancel them anytime before they send.</div>
+
+        <p style="font-size:13px;font-weight:500;color:var(--t1);margin:.75rem 0 .5rem;">Part B — Build your signature</p>
+
+        <!-- Interactive signature builder -->
+        <div class="sig-builder">
+          <div class="sig-builder-hdr">
+            <span class="builder-label">Signature builder</span>
+            <span class="builder-hint">preview updates as you type</span>
+          </div>
+          <div class="sig-fields">
+            <div class="sig-field">
+              <label>Your name</label>
+              <input type="text" id="s-name" placeholder="e.g. Alex Rivera" oninput="updateSig()">
+            </div>
+            <div class="sig-field">
+              <label>Role / title</label>
+              <input type="text" id="s-role" placeholder="e.g. 7th Grade ELA Teacher" oninput="updateSig()">
+            </div>
+            <div class="sig-field">
+              <label>School</label>
+              <input type="text" id="s-school" placeholder="e.g. Nathanael Greene Middle" oninput="updateSig()">
+            </div>
+            <div class="sig-field">
+              <label>Contact / phone</label>
+              <input type="text" id="s-contact" placeholder="e.g. ext. 204" oninput="updateSig()">
+            </div>
+          </div>
+          <div class="sig-preview-wrap">
+            <div class="sig-preview-label">Your signature preview</div>
+            <div class="sig-preview" id="sig-preview">
+              <div class="sig-name" id="sp-name" style="color:#ccc;">Your Name</div>
+              <div class="sig-detail" id="sp-role" style="color:#ccc;">Role / Title</div>
+              <div class="sig-detail" id="sp-school" style="color:#ccc;">School</div>
+              <div class="sig-detail" id="sp-contact" style="color:#ccc;">Contact</div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="tasks" style="margin-top:.9rem;" id="tasks-4b">
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Go to <code>Settings ⚙️ → See all settings → General</code> and scroll to <strong>Signature</strong></span></li>
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Click <strong>Create New</strong>, type your signature using your preview above as a guide</span></li>
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">In the dropdowns, set your signature for both <strong>New emails</strong> and <strong>Replies/forwards</strong></span></li>
+          <li class="task" onclick="checkTask(this,4)"><div class="cb"><svg class="chk" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div><span class="task-txt">Scroll to the bottom and click <strong>Save Changes</strong></span></li>
+        </ul>
+        <div class="tip">💡 Keep it short — name, role, school, and one contact method is enough. Avoid large images in signatures; they can trigger spam filters.</div>
+        <div class="done-banner" id="done-4">✓ Email scheduled and signature saved</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Checklist -->
+  <div class="cl-card">
+    <div class="section-label">Self-assessment checklist</div>
+    <ul class="cl-list">
+      <li class="cl-item" id="cl-0"><div class="cl-dot"></div>Templates enabled in Gmail Advanced settings</li>
+      <li class="cl-item" id="cl-1"><div class="cl-dot"></div>Reusable parent email template created and saved</li>
+      <li class="cl-item" id="cl-2"><div class="cl-dot"></div>Emails organized with a label</li>
+      <li class="cl-item" id="cl-3"><div class="cl-dot"></div>Filter set up to auto-label incoming messages</li>
+      <li class="cl-item" id="cl-4"><div class="cl-dot"></div>Email scheduled and professional signature saved</li>
+    </ul>
+  </div>
+
+  <div class="footer">Built with <a href="https://teachsmarter.com" target="_blank">Teach Smarter</a></div>
+</div>
+
+<script>
+  const stepTotals = [5, 4, 4, 3, 7];
+  const stepDone = [false, false, false, false, false];
+
+  function toggleStep(i) {
+    document.querySelectorAll('.step').forEach((s, idx) => {
+      if (idx === i) s.classList.toggle('active');
+      else s.classList.remove('active');
+    });
+  }
+
+  function checkTask(el, si) {
+    el.classList.toggle('checked');
+    const allTasks = document.querySelectorAll(
+      '#tasks-' + si + ' .task, #tasks-' + si + 'a .task, #tasks-' + si + 'b .task'
+    );
+    let count = 0;
+    allTasks.forEach(t => { if (t.classList.contains('checked')) count++; });
+    const done = count >= stepTotals[si];
+    stepDone[si] = done;
+    document.getElementById('done-' + si).classList.toggle('visible', done);
+    const num = document.getElementById('num-' + si);
+    num.textContent = done ? '✓' : (si + 1).toString().padStart(2, '0');
+    num.classList.toggle('done', done);
+    updateProgress();
+    updateChecklist();
+  }
+
+  function updateProgress() {
+    const n = stepDone.filter(Boolean).length;
+    document.getElementById('prog').style.width = Math.round(n / 5 * 100) + '%';
+    document.getElementById('prog-lbl').textContent = n + ' / 5';
+  }
+
+  function updateChecklist() {
+    for (let i = 0; i < 5; i++) {
+      document.getElementById('cl-' + i).classList.toggle('done', stepDone[i]);
+    }
+  }
+
+  function updateTemplate() {
+    const name = document.getElementById('t-name').value.trim();
+    const school = document.getElementById('t-school').value.trim();
+    const cls = document.getElementById('t-class').value.trim();
+    const pn = document.getElementById('prev-name');
+    const ps = document.getElementById('prev-school');
+    const clField = document.getElementById('template-preview');
+    pn.textContent = name || '[Your Name]';
+    pn.className = name ? '' : 'ph';
+    ps.textContent = school || '[Your School]';
+    ps.className = school ? '' : 'ph';
+    // Update class name inline
+    const classSpans = clField.querySelectorAll('.class-ph');
+    classSpans.forEach(s => {
+      s.textContent = cls || '[Class Name]';
+      s.className = cls ? '' : 'ph class-ph';
+    });
+  }
+
+  function updateSig() {
+    const fields = [
+      { id: 's-name', elId: 'sp-name', placeholder: 'Your Name', size: '15px' },
+      { id: 's-role', elId: 'sp-role', placeholder: 'Role / Title' },
+      { id: 's-school', elId: 'sp-school', placeholder: 'School' },
+      { id: 's-contact', elId: 'sp-contact', placeholder: 'Contact' }
+    ];
+    fields.forEach(f => {
+      const val = document.getElementById(f.id).value.trim();
+      const el = document.getElementById(f.elId);
+      el.textContent = val || f.placeholder;
+      el.style.color = val ? 'var(--t2)' : '#ccc';
+      if (f.elId === 'sp-name') el.style.color = val ? 'var(--t1)' : '#ccc';
+    });
+  }
+
+  // Add class-ph spans to the template preview after load
+  document.addEventListener('DOMContentLoaded', () => {
+    const preview = document.getElementById('template-preview');
+    const spans = preview.querySelectorAll('.ph');
+    spans.forEach(s => {
+      if (s.textContent.includes('[Class Name]')) {
+        s.classList.add('class-ph');
+      }
+    });
+  });
+</script>
+</body>
+</html>
